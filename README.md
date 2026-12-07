@@ -88,7 +88,9 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 If you want to modify the source code while checking the tests, run the `bundle exec guard` in another console.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To bump the version, run `bundle exec rake "version:bump[patch|minor|major]"` (default: `patch`). It updates `version.rb`, `CHANGELOG.md` (the `Unreleased` section becomes the new release) and `Gemfile.lock`. The same task can be run from the "Bump version" workflow in GitHub Actions, which also commits the result and pushes a `vX.Y.Z` tag.
+
+To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, run the version bump above, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
 ## Contributing
 
