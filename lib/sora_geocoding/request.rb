@@ -5,6 +5,18 @@ require 'rexml/document'
 
 module SoraGeocoding
   class Request < Base
+    # HTTP status code => [exception class, warning message]
+    ERROR_RESPONSES = {
+      400 => [SoraGeocoding::InvalidRequest, 'API error: 400 Bad Request'],
+      401 => [SoraGeocoding::RequestDenied, 'API error: 401 Unauthorized'],
+      402 => [SoraGeocoding::PaymentRequiredError, 'API error: 402 Payment Required'],
+      403 => [SoraGeocoding::ForbiddenError, 'API error: 403 Forbidden'],
+      404 => [SoraGeocoding::NotFoundError, 'API error: 404 Not Found'],
+      407 => [SoraGeocoding::ProxyAuthenticationRequiredError, 'API error: 407 Proxy Authentication Required'],
+      429 => [SoraGeocoding::OverQueryLimitError, 'API error: 429 Too Many Requests'],
+      503 => [SoraGeocoding::ServiceUnavailable, 'API error: 503 Service Unavailable']
+    }.freeze
+
     def parse_xml(data)
       REXML::Document.new(data)
     rescue StandardError
@@ -18,35 +30,12 @@ module SoraGeocoding
       parse_xml(raw_data)
     end
 
-    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def check_response_for_errors!(response)
-      if response.code.to_i == 400
-        raise_error(SoraGeocoding::InvalidRequest) ||
-          SoraGeocoding.log(:warn, 'API error: 400 Bad Request')
-      elsif response.code.to_i == 401
-        raise_error(SoraGeocoding::RequestDenied) ||
-          SoraGeocoding.log(:warn, 'API error: 401 Unauthorized')
-      elsif response.code.to_i == 402
-        raise_error(SoraGeocoding::PaymentRequiredError) ||
-          SoraGeocoding.log(:warn, 'API error: 402 Payment Required')
-      elsif response.code.to_i == 403
-        raise_error(SoraGeocoding::ForbiddenError) ||
-          SoraGeocoding.log(:warn, 'API error: 403 Forbidden')
-      elsif response.code.to_i == 404
-        raise_error(SoraGeocoding::NotFoundError) ||
-          SoraGeocoding.log(:warn, 'API error: 404 Not Found')
-      elsif response.code.to_i == 407
-        raise_error(SoraGeocoding::ProxyAuthenticationRequiredError) ||
-          SoraGeocoding.log(:warn, 'API error: 407 Proxy Authentication Required')
-      elsif response.code.to_i == 429
-        raise_error(SoraGeocoding::OverQueryLimitError) ||
-          SoraGeocoding.log(:warn, 'API error: 429 Too Many Requests')
-      elsif response.code.to_i == 503
-        raise_error(SoraGeocoding::ServiceUnavailable) ||
-          SoraGeocoding.log(:warn, 'API error: 503 Service Unavailable')
-      end
+      error, message = ERROR_RESPONSES[response.code.to_i]
+      return unless error
+
+      raise_error(error) || SoraGeocoding.log(:warn, message)
     end
-    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     def fetch_data(query)
       parse_raw_data(fetch_raw_data(query))
