@@ -15,6 +15,8 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://rubygems.org/gems/sora_geocoding'
   spec.license       = 'MIT'
 
+  spec.required_ruby_version = '>= 3.0.0'
+
   spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = 'https://github.com/sorainc/sora_geocoding'
   spec.metadata['changelog_uri'] = 'https://github.com/sorainc/sora_geocoding/blob/master/CHANGELOG.md'
