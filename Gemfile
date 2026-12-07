@@ -13,7 +13,9 @@ group :development, :test do
 end
 
 group :test do
-  gem 'faker'
+  # faker 3.6+ and i18n 1.15+ require Ruby 3.1+; keep them resolvable on Ruby 3.0
+  gem 'faker', '< 3.6'
+  gem 'i18n', '< 1.15'
   gem 'simplecov'
   gem 'webmock'
   gem 'yard'

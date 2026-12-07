@@ -16,7 +16,8 @@ GEM
       bigdecimal
       rexml
     diff-lcs (1.6.2)
-    faker (3.8.0)
+    docile (1.4.1)
+    faker (3.5.3)
       i18n (>= 1.8.11, < 2)
     ffi (1.17.4)
     formatador (1.2.3)
@@ -37,7 +38,7 @@ GEM
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
     hashdiff (1.3.0)
-    i18n (1.15.2)
+    i18n (1.14.8)
       concurrent-ruby (~> 1.0)
     io-console (0.9.5)
     json (3.2.0)
@@ -54,16 +55,17 @@ GEM
     notiffany (0.1.3)
       nenv (~> 0.1)
       shellany (~> 0.0)
-    parallel (2.3.0)
+    parallel (1.28.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
     prism (2.1.0)
+    prism (2.1.0-arm64-darwin)
     pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
       reline (>= 0.6.0)
-    public_suffix (7.1.0)
+    public_suffix (6.0.2)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
@@ -108,7 +110,12 @@ GEM
       rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
     shellany (0.0.1)
-    simplecov (1.3.2)
+    simplecov (0.22.0)
+      docile (~> 1.1)
+      simplecov-html (~> 0.11)
+      simplecov_json_formatter (~> 0.1)
+    simplecov-html (0.13.2)
+    simplecov_json_formatter (0.1.4)
     thor (1.5.0)
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
@@ -125,9 +132,10 @@ PLATFORMS
 
 DEPENDENCIES
   bundler (~> 2.0)
-  faker
+  faker (< 3.6)
   guard
   guard-rspec
+  i18n (< 1.15)
   rake (~> 13.0)
   rspec (~> 3.0)
   rubocop
@@ -138,4 +146,4 @@ DEPENDENCIES
   yard
 
 BUNDLED WITH
-   2.6.2
+   2.3.26
