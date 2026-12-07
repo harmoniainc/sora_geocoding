@@ -1,10 +1,13 @@
 require 'date'
 
-namespace :version do
+# Helpers for the version:* tasks.
+module VersionTask
   ROOT = File.expand_path('..', __dir__)
   VERSION_FILE = File.join(ROOT, 'lib/sora_geocoding/version.rb')
   CHANGELOG_FILE = File.join(ROOT, 'CHANGELOG.md')
   LEVELS = %w[major minor patch].freeze
+
+  module_function
 
   def current_version
     File.read(VERSION_FILE)[/VERSION = '(\d+\.\d+\.\d+)'/, 1] || abort('VERSION not found in version.rb')
@@ -28,28 +31,31 @@ namespace :version do
   def update_changelog(version)
     heading = "#{version} (#{Date.today.strftime('%Y %b %-d')})"
     text = File.read(CHANGELOG_FILE)
-    text = if text.match?(/^Unreleased$/)
-             text.sub(/^Unreleased$/, heading)
-           else
-             text.sub(/\A(Changelog\n=+\n\n)/) { "#{Regexp.last_match(1)}#{heading}\n------------------\n- Bump version\n\n" }
-           end
+    if text.match?(/^Unreleased$/)
+      text = text.sub(/^Unreleased$/, heading)
+    else
+      entry = "#{heading}\n------------------\n- Bump version\n\n"
+      text = text.sub(/\A(Changelog\n=+\n\n)/) { "#{Regexp.last_match(1)}#{entry}" }
+    end
     File.write(CHANGELOG_FILE, text)
   end
+end
 
+namespace :version do
   desc 'Show the current version'
   task :show do
-    puts current_version
+    puts VersionTask.current_version
   end
 
   desc 'Bump the version (major|minor|patch), update CHANGELOG.md and Gemfile.lock'
   task :bump, [:level] do |_task, args|
     level = args[:level] || 'patch'
-    abort "level must be one of: #{LEVELS.join(', ')}" unless LEVELS.include?(level)
+    abort "level must be one of: #{VersionTask::LEVELS.join(', ')}" unless VersionTask::LEVELS.include?(level)
 
-    from = current_version
-    to = next_version(from, level)
-    update_version_file(from, to)
-    update_changelog(to)
+    from = VersionTask.current_version
+    to = VersionTask.next_version(from, level)
+    VersionTask.update_version_file(from, to)
+    VersionTask.update_changelog(to)
     sh 'bundle lock --local'
     puts "#{from} -> #{to}"
   end
