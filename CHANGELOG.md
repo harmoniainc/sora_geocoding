@@ -1,7 +1,7 @@
 Changelog
 =========
 
-Unreleased
+0.3.0 (2026 Dec 8)
 ------------------
 - Require Ruby 3.0 or later (Ruby 2.x is no longer supported).
 - Add `rexml` and `logger` as runtime dependencies.
