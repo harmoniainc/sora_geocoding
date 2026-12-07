@@ -1,6 +1,12 @@
 Changelog
 =========
 
+Unreleased
+------------------
+- Require Ruby 3.0 or later (Ruby 2.x is no longer supported).
+- Add `rexml` and `logger` as runtime dependencies.
+- Run CI on Ruby 3.0 to 3.4.
+
 0.2.3 (2024 Mar 11)
 ------------------
 - Bump yard from 0.9.25 to 0.9.36
