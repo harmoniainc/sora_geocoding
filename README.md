@@ -1,6 +1,10 @@
 # SoraGeocoding
 [![MIT License](https://img.shields.io/apm/l/atomic-design-ui.svg?)](https://github.com/tterb/atomic-design-ui/blob/master/LICENSEs)　[![Gem Version](https://badge.fury.io/rb/sora_geocoding.svg)](https://badge.fury.io/rb/sora_geocoding) 
 
+## Requirements
+
+- Ruby 3.0 or later
+
 ## Installation
 
 Add this line to your application's Gemfile:
