@@ -2,6 +2,8 @@ PATH
   remote: .
   specs:
     sora_geocoding (0.2.3)
+      logger
+      rexml
 
 GEM
   remote: https://rubygems.org/
@@ -60,7 +62,6 @@ GEM
       ast (~> 2.4.1)
       racc
     prism (2.1.0)
-    prism (2.1.0-arm64-darwin)
     pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
