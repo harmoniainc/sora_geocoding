@@ -10,7 +10,7 @@ module SoraGeocoding
     end
 
     def respond_to_missing?(method, include_private)
-      key?(method) ? true : super
+      key?(method) || super
     end
   end
 
