@@ -53,7 +53,7 @@ module SoraGeocoding
     #
     # Make an HTTP(S) request to return the response object.
     #
-    # rubocop:disable Metrics/AbcSize
+    # rubocop:disable-next Metrics/AbcSize
     def make_api_request(query_url)
       uri = URI.parse(query_url)
       SoraGeocoding.log(:debug, "HTTP request being made for #{uri}")
@@ -76,7 +76,6 @@ module SoraGeocoding
     rescue Errno::EHOSTUNREACH, Errno::ETIMEDOUT, Errno::ENETUNREACH, Errno::ECONNRESET
       raise SoraGeocoding::NetworkError
     end
-    # rubocop:enable Metrics/AbcSize
 
     #
     # Detect if you are using ssl
