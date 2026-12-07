@@ -47,7 +47,7 @@ module SoraGeocoding
       raise_error(e) || SoraGeocoding.log(:warn, 'API connection is either unreacheable or reset by the peer')
     rescue SoraGeocoding::Timeout => e
       raise_error(e) || SoraGeocoding.log(:warn, 'API not responding fast enough ' \
-        '(use SoraGeocoding.configure(:timeout => ...) to set limit).')
+                                                 '(use SoraGeocoding.configure(:timeout => ...) to set limit).')
     end
 
     #
