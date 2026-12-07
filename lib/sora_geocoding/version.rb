@@ -1,3 +1,3 @@
 module SoraGeocoding
-  VERSION = '0.2.3'.freeze
+  VERSION = '0.3.0'.freeze
 end
