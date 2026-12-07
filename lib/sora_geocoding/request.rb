@@ -96,7 +96,7 @@ module SoraGeocoding
     # Generate a string of http, https or protocol.
     #
     def protocol
-      'http' + (use_ssl? ? 's' : '')
+      "http#{use_ssl? ? 's' : ''}"
     end
 
     #
@@ -105,7 +105,7 @@ module SoraGeocoding
     def http_client
       proxy = configuration.send("#{protocol}_proxy")
       if proxy
-        proxy_url = proxy =~ /^#{protocol}/ ? proxy : protocol + '://' + proxy
+        proxy_url = proxy =~ /^#{protocol}/ ? proxy : "#{protocol}://#{proxy}"
         begin
           uri = URI.parse(proxy_url)
         rescue URI::InvalidURIError
