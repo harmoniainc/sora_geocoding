@@ -1,5 +1,14 @@
 # Copies (excluding dependent parts): https://github.com/rails/rails/blob/master/.rubocop.yml
 
+AllCops:
+  TargetRubyVersion: 3.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - ".bundle/**/*"
+    - "vendor/**/*"
+    - "coverage/**/*"
+
 Layout/EmptyLinesAroundAttributeAccessor:
   Enabled: true
 
@@ -231,19 +240,19 @@ Style/TrivialAccessors:
 Style/FrozenStringLiteralComment:
   Enabled: false
 
-MethodLength:
+Metrics/MethodLength:
   CountComments: false
   Max: 25
   Exclude:
     - "spec/**/*"
 
-Documentation:
+Style/Documentation:
   Enabled: false
 
 Metrics/AbcSize:
   Max: 20
 
-Style/ClassLength:
+Metrics/ClassLength:
   Max: 120
 
 Metrics/BlockLength:
