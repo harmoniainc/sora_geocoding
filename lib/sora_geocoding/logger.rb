@@ -40,9 +40,7 @@ module SoraGeocoding
         puts message
       when ::Logger::WARN
         warn message
-      when ::Logger::ERROR
-        raise message
-      when ::Logger::FATAL
+      when ::Logger::ERROR, ::Logger::FATAL
         raise message
       end
     end
