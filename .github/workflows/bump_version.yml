@@ -1,0 +1,47 @@
+name: Bump version
+
+# Run manually from the Actions tab.
+# Bumps lib/sora_geocoding/version.rb, CHANGELOG.md and Gemfile.lock,
+# then commits the result to the selected branch and pushes a version tag.
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'Version level to bump'
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.3'
+        bundler-cache: true
+    - name: Bump version
+      id: bump
+      run: |
+        bundle exec rake "version:bump[${{ inputs.level }}]"
+        echo "version=$(bundle exec rake version:show)" >> "$GITHUB_OUTPUT"
+    - name: Run tests
+      run: bundle exec rake
+    - name: Commit and tag
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add lib/sora_geocoding/version.rb CHANGELOG.md Gemfile.lock
+        git commit -m "chore: update version ${{ steps.bump.outputs.version }}"
+        git tag "v${{ steps.bump.outputs.version }}"
+        git push origin HEAD --follow-tags
