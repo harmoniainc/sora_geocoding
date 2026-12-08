@@ -1,6 +1,10 @@
 Changelog
 =========
 
+0.4.1 (2026 Dec 8)
+------------------
+- Bump version
+
 0.4.0 (2026 Dec 8)
 ------------------
 - fix: exclude merge commits from generated CHANGELOG entries

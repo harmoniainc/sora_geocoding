@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    sora_geocoding (0.4.0)
+    sora_geocoding (0.4.1)
       logger
       rexml
 
