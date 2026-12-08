@@ -21,7 +21,7 @@ GEM
     docile (1.4.1)
     faker (3.5.3)
       i18n (>= 1.8.11, < 2)
-    ffi (1.17.4)
+    ffi (1.16.3)
     formatador (1.2.3)
       reline
     guard (2.21.0)
@@ -134,6 +134,7 @@ PLATFORMS
 DEPENDENCIES
   bundler (~> 2.0)
   faker (< 3.6)
+  ffi (< 1.17)
   guard
   guard-rspec
   i18n (< 1.15)

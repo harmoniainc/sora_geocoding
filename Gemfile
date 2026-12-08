@@ -5,6 +5,9 @@ source 'https://rubygems.org'
 group :development do
   gem 'guard'
   gem 'guard-rspec', require: false
+  # ffi 1.17+ native gems require RubyGems 3.3.22+, but Ruby 3.0 ships RubyGems 3.2.
+  # Pulled in via guard -> listen -> rb-inotify on Linux.
+  gem 'ffi', '< 1.17'
 end
 
 group :development, :test do
