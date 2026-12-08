@@ -96,7 +96,7 @@ module SoraGeocoding
     # Generate a string of http, https or protocol.
     #
     def protocol
-      "http#{use_ssl? ? 's' : ''}"
+      use_ssl? ? 'https' : 'http'
     end
 
     #
