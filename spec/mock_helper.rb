@@ -34,6 +34,7 @@ module MockHttpResponse
 
   class YahooGeocoder
     def success(query)
+      # rubocop:disable-next Style/WordArray
       %W[
         <?xml version='1.0' encoding='UTF-8'?>
         <YDF firstResultPosition='1' totalResultsAvailable='1' totalResultsReturned='1' xmlns='http://olp.yahooapis.jp/ydf/1.0'>
