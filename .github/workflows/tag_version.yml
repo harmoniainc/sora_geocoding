@@ -1,0 +1,37 @@
+name: Tag version
+
+# Creates the vX.Y.Z tag when a version bump reaches main,
+# i.e. after the "chore: bump version" pull request is merged.
+# Does nothing if the tag already exists.
+on:
+  push:
+    branches: [main]
+    paths:
+      - lib/sora_geocoding/version.rb
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Create annotated tag if missing
+      run: |
+        version=$(sed -n "s/.*VERSION = '\(.*\)'.*/\1/p" lib/sora_geocoding/version.rb)
+        tag="v${version}"
+        git fetch --tags --quiet origin
+        if git rev-parse -q --verify "refs/tags/${tag}" > /dev/null; then
+          echo "${tag} already exists; nothing to do."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        # Annotated tag, the same kind `rake release` creates.
+        git tag -a "${tag}" -m "Version ${version}"
+        git push origin "refs/tags/${tag}"
