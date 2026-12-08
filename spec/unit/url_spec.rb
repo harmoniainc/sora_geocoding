@@ -15,7 +15,7 @@ RSpec.describe SoraGeocoding::Url do
 
       it 'is generated correctly' do
         verify_url = subject.get
-        expect_url = Regexp.escape("#{base_url}?appid=#{yahoo_appid}&query=#{query.gsub(/[[:space:]]/, '+')}")
+        expect_url = Regexp.escape("#{base_url}?#{URI.encode_www_form(appid: yahoo_appid, query: query)}")
         expect(verify_url).to match(/#{expect_url}/)
       end
     end
@@ -29,7 +29,7 @@ RSpec.describe SoraGeocoding::Url do
 
       it 'is generated correctly Geocoding API URL' do
         verify_url = subject.get
-        expect_url = Regexp.escape("#{base_url}?q=#{query.gsub(/[[:space:]]/, '+')}")
+        expect_url = Regexp.escape("#{base_url}?#{URI.encode_www_form(q: query)}")
         expect(verify_url).to match(/#{expect_url}/)
       end
     end
@@ -43,7 +43,7 @@ RSpec.describe SoraGeocoding::Url do
 
       it 'is generated correctly' do
         verify_url = subject.get
-        expect_url = Regexp.escape("#{base_url}?q=#{query.gsub(/[[:space:]]/, '+')}")
+        expect_url = Regexp.escape("#{base_url}?#{URI.encode_www_form(q: query)}")
         expect(verify_url).to match(/#{expect_url}/)
       end
     end
