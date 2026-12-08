@@ -1,9 +1,11 @@
 require 'date'
+require 'open3'
 
 # Helpers for the version:* tasks.
 module VersionTask
   ROOT = File.expand_path('..', __dir__)
-  VERSION_FILE = File.join(ROOT, 'lib/sora_geocoding/version.rb')
+  VERSION_PATH = 'lib/sora_geocoding/version.rb'.freeze
+  VERSION_FILE = File.join(ROOT, VERSION_PATH)
   CHANGELOG_FILE = File.join(ROOT, 'CHANGELOG.md')
   LEVELS = %w[major minor patch].freeze
 
@@ -22,19 +24,42 @@ module VersionTask
     end.join('.')
   end
 
+  # Full commit messages (subject and body) since the last commit that touched version.rb.
+  # That commit is the last release, so it works without tags.
+  def release_messages
+    base, = Open3.capture2('git', 'log', '-1', '--format=%H', '--', VERSION_PATH, chdir: ROOT)
+    range = base.strip.empty? ? [] : ["#{base.strip}..HEAD"]
+    out, = Open3.capture2('git', 'log', '--format=%B%x00', *range, chdir: ROOT)
+    out.split("\0").map(&:strip).reject(&:empty?)
+  end
+
+  def subjects(messages)
+    messages.map { |message| message.lines.first.strip }
+  end
+
+  # Conventional Commits: `type!:` or BREAKING CHANGE -> major, feat -> minor, anything else -> patch.
+  def auto_level(messages = release_messages)
+    return 'none' if messages.empty?
+    return 'major' if messages.any? { |m| m.match?(/^\w+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:/) }
+    return 'minor' if messages.any? { |m| m.match?(/^feat(\([^)]*\))?:/) }
+
+    'patch'
+  end
+
   def update_version_file(from, to)
     File.write(VERSION_FILE, File.read(VERSION_FILE).sub("VERSION = '#{from}'", "VERSION = '#{to}'"))
   end
 
   # Turns the "Unreleased" section into the new release.
-  # If there is no "Unreleased" section, a release entry is added at the top.
-  def update_changelog(version)
+  # Without one, a release entry listing the commit subjects is added at the top.
+  def update_changelog(version, entries)
     heading = "#{version} (#{Date.today.strftime('%Y %b %-d')})"
     text = File.read(CHANGELOG_FILE)
     if text.match?(/^Unreleased$/)
       text = text.sub(/^Unreleased$/, heading)
     else
-      entry = "#{heading}\n------------------\n- Bump version\n\n"
+      body = entries.empty? ? '- Bump version' : entries.map { |e| "- #{e}" }.join("\n")
+      entry = "#{heading}\n#{'-' * heading.length}\n#{body}\n\n"
       text = text.sub(/\A(Changelog\n=+\n\n)/) { "#{Regexp.last_match(1)}#{entry}" }
     end
     File.write(CHANGELOG_FILE, text)
@@ -47,15 +72,26 @@ namespace :version do
     puts VersionTask.current_version
   end
 
-  desc 'Bump the version (major|minor|patch), update CHANGELOG.md and Gemfile.lock'
+  desc 'Print the bump level implied by Conventional Commits since the last release (major|minor|patch|none)'
+  task :auto_level do
+    puts VersionTask.auto_level
+  end
+
+  desc 'Bump the version (major|minor|patch|auto), update CHANGELOG.md and Gemfile.lock'
   task :bump, [:level] do |_task, args|
     level = args[:level] || 'patch'
-    abort "level must be one of: #{VersionTask::LEVELS.join(', ')}" unless VersionTask::LEVELS.include?(level)
+    level = VersionTask.auto_level if level == 'auto'
+    if level == 'none'
+      puts 'No releasable commits since the last version; nothing to do.'
+      next
+    end
+    abort "level must be one of: auto, #{VersionTask::LEVELS.join(', ')}" unless VersionTask::LEVELS.include?(level)
 
+    messages = VersionTask.release_messages
     from = VersionTask.current_version
     to = VersionTask.next_version(from, level)
     VersionTask.update_version_file(from, to)
-    VersionTask.update_changelog(to)
+    VersionTask.update_changelog(to, VersionTask.subjects(messages))
     sh 'bundle lock --local'
     puts "#{from} -> #{to}"
   end
