@@ -30,7 +30,7 @@ module VersionTask
   def release_messages
     base, = Open3.capture2('git', 'log', '-1', '--format=%H', '--', VERSION_PATH, chdir: ROOT)
     range = base.strip.empty? ? [] : ["#{base.strip}..HEAD"]
-    out, = Open3.capture2('git', 'log', '--format=%B%x00', *range, chdir: ROOT)
+    out, = Open3.capture2('git', 'log', '--no-merges', '--format=%B%x00', *range, chdir: ROOT)
     out.split("\0").map(&:strip).reject(&:empty?)
   end
 
