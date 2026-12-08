@@ -4,8 +4,9 @@ name: Bump version
 # The level is picked from Conventional Commits since the last version bump:
 #   `type!:` or BREAKING CHANGE -> major, feat -> minor, anything else -> patch.
 # If there is nothing new since the last bump, the workflow does nothing.
-# Otherwise it updates version.rb, CHANGELOG.md and Gemfile.lock, runs the tests,
-# then commits and pushes a vX.Y.Z tag.
+# Otherwise it opens (or updates) a pull request that changes version.rb,
+# CHANGELOG.md and Gemfile.lock. main is never pushed to directly.
+# The tag is created after that pull request is merged (see tag_version.yml).
 on:
   push:
     branches: [main]
@@ -24,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: bump-version
@@ -58,17 +60,30 @@ jobs:
       if: steps.level.outputs.level != 'none'
       run: |
         bundle exec rake "version:bump[${{ steps.level.outputs.level }}]"
-        echo "version=$(bundle exec rake -s version:show)" >> "$GITHUB_OUTPUT"
+        version=$(bundle exec rake -s version:show)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        {
+          echo "Automated version bump to ${version}."
+          echo "Review the CHANGELOG entries below. Merging this pull request creates the v${version} tag."
+          echo
+          sed -n '/^[0-9]/,$p' CHANGELOG.md | sed '1,2d' | awk '/^[0-9]/{exit} 1'
+        } > "$RUNNER_TEMP/pr_body.md"
     - name: Run tests
       if: steps.level.outputs.level != 'none'
       run: bundle exec rake
-    - name: Commit and tag
+    - name: Create or update pull request
       if: steps.level.outputs.level != 'none'
-      run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add lib/sora_geocoding/version.rb CHANGELOG.md Gemfile.lock
-        git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
-        # Annotated tag (like `rake release` creates); --follow-tags would skip a lightweight tag.
-        git tag -a "v${{ steps.bump.outputs.version }}" -m "Version ${{ steps.bump.outputs.version }}"
-        git push origin HEAD "refs/tags/v${{ steps.bump.outputs.version }}"
+      uses: peter-evans/create-pull-request@v7
+      with:
+        # GITHUB_TOKEN cannot trigger other workflows (such as CI on the pull request).
+        # Set BUMP_TOKEN (a GitHub App token or PAT) so the required checks run on the PR.
+        token: ${{ secrets.BUMP_TOKEN || github.token }}
+        branch: chore/bump-version
+        base: main
+        add-paths: |
+          lib/sora_geocoding/version.rb
+          CHANGELOG.md
+          Gemfile.lock
+        commit-message: "chore: bump version to ${{ steps.bump.outputs.version }}"
+        title: "chore: bump version to ${{ steps.bump.outputs.version }}"
+        body-path: ${{ runner.temp }}/pr_body.md
