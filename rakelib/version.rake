@@ -7,6 +7,7 @@ module VersionTask
   VERSION_PATH = 'lib/sora_geocoding/version.rb'.freeze
   VERSION_FILE = File.join(ROOT, VERSION_PATH)
   CHANGELOG_FILE = File.join(ROOT, 'CHANGELOG.md')
+  LOCKFILE = File.join(ROOT, 'Gemfile.lock')
   LEVELS = %w[major minor patch].freeze
 
   module_function
@@ -48,6 +49,15 @@ module VersionTask
 
   def update_version_file(from, to)
     File.write(VERSION_FILE, File.read(VERSION_FILE).sub("VERSION = '#{from}'", "VERSION = '#{to}'"))
+  end
+
+  # Only the gem's own entry in Gemfile.lock changes on a bump. Edit it directly instead of
+  # running `bundle lock`, which refuses to run when BUNDLE_DEPLOYMENT=true (set by CI).
+  def update_lockfile(from, to)
+    text = File.read(LOCKFILE)
+    updated = text.sub(/^    sora_geocoding \(#{Regexp.escape(from)}\)$/, "    sora_geocoding (#{to})")
+    abort 'sora_geocoding entry not found in Gemfile.lock' if updated == text
+    File.write(LOCKFILE, updated)
   end
 
   # Turns the "Unreleased" section into the new release.
@@ -92,8 +102,7 @@ namespace :version do
     to = VersionTask.next_version(from, level)
     VersionTask.update_version_file(from, to)
     VersionTask.update_changelog(to, VersionTask.subjects(messages))
-    # CI sets BUNDLE_DEPLOYMENT=true (ruby/setup-ruby), which refuses to change Gemfile.lock.
-    sh({ 'BUNDLE_DEPLOYMENT' => 'false' }, 'bundle lock --local')
+    VersionTask.update_lockfile(from, to)
     puts "#{from} -> #{to}"
   end
 end
