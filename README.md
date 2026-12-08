@@ -88,9 +88,11 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 If you want to modify the source code while checking the tests, run the `bundle exec guard` in another console.
 
-To bump the version, run `bundle exec rake "version:bump[patch|minor|major]"` (default: `patch`). It updates `version.rb`, `CHANGELOG.md` (the `Unreleased` section becomes the new release) and `Gemfile.lock`. The same task can be run from the "Bump version" workflow in GitHub Actions, which also commits the result and pushes a `vX.Y.Z` tag.
+To bump the version, run `bundle exec rake "version:bump[auto|patch|minor|major]"` (default: `patch`). `auto` picks the level from [Conventional Commits](https://www.conventionalcommits.org/) since the last version bump: `feat` gives minor, `!` or `BREAKING CHANGE` gives major, and other types give patch. It updates `version.rb`, `CHANGELOG.md` (the `Unreleased` section becomes the new release, otherwise the commit subjects are listed) and `Gemfile.lock`. Run `bundle exec rake version:auto_level` to see what `auto` would pick.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, run the version bump above, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+The "Bump version" workflow runs this automatically on every push to `main`. If there are no new commits since the last bump, it does nothing. It can also be run manually from GitHub Actions. It commits the result and pushes a `vX.Y.Z` tag.
+
+To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, check that the version bump is merged, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
 ## Contributing
 
