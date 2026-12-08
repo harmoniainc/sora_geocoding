@@ -13,6 +13,9 @@ end
 group :development, :test do
   gem 'rubocop'
   gem 'rubocop-rspec'
+  # prism 2.x ships native gems that require Ruby 3.3+ (and RubyGems 3.3.22+).
+  # Pulled in via rubocop-ast; keep 1.x so Ruby 3.0 CI can install.
+  gem 'prism', '< 2'
 end
 
 group :test do

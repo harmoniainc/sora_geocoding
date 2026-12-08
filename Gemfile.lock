@@ -61,7 +61,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (2.1.0)
+    prism (1.9.0)
     pry (0.16.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
@@ -138,6 +138,7 @@ DEPENDENCIES
   guard
   guard-rspec
   i18n (< 1.15)
+  prism (< 2)
   rake (~> 13.0)
   rspec (~> 3.0)
   rubocop
