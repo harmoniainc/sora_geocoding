@@ -92,7 +92,8 @@ namespace :version do
     to = VersionTask.next_version(from, level)
     VersionTask.update_version_file(from, to)
     VersionTask.update_changelog(to, VersionTask.subjects(messages))
-    sh 'bundle lock --local'
+    # CI sets BUNDLE_DEPLOYMENT=true (ruby/setup-ruby), which refuses to change Gemfile.lock.
+    sh({ 'BUNDLE_DEPLOYMENT' => 'false' }, 'bundle lock --local')
     puts "#{from} -> #{to}"
   end
 end
