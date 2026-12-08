@@ -35,11 +35,22 @@ jobs:
   bump:
     runs-on: ubuntu-latest
 
+    env:
+      BUMP_APP_ID: ${{ secrets.BUMP_APP_ID }}
+
     steps:
     - uses: actions/checkout@v4
       with:
         # Full history is needed to find the last version bump commit.
         fetch-depth: 0
+    - name: Create GitHub App token
+      id: app-token
+      # Pull requests opened with a GitHub App token trigger CI, unlike GITHUB_TOKEN.
+      if: env.BUMP_APP_ID != ''
+      uses: actions/create-github-app-token@v1
+      with:
+        app-id: ${{ secrets.BUMP_APP_ID }}
+        private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1
       with:
@@ -75,9 +86,9 @@ jobs:
       if: steps.level.outputs.level != 'none'
       uses: peter-evans/create-pull-request@v7
       with:
-        # GITHUB_TOKEN cannot trigger other workflows (such as CI on the pull request).
-        # Set BUMP_TOKEN (a GitHub App token or PAT) so the required checks run on the PR.
-        token: ${{ secrets.BUMP_TOKEN || github.token }}
+        # Token preference: GitHub App (BUMP_APP_ID) > BUMP_TOKEN (PAT) > GITHUB_TOKEN.
+        # Only the first two can trigger CI on the pull request.
+        token: ${{ steps.app-token.outputs.token || secrets.BUMP_TOKEN || github.token }}
         branch: chore/bump-version
         base: main
         add-paths: |
