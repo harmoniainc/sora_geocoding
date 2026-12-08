@@ -1,6 +1,10 @@
 # SoraGeocoding
 [![MIT License](https://img.shields.io/apm/l/atomic-design-ui.svg?)](https://github.com/tterb/atomic-design-ui/blob/master/LICENSEs)　[![Gem Version](https://badge.fury.io/rb/sora_geocoding.svg)](https://badge.fury.io/rb/sora_geocoding) 
 
+## Requirements
+
+- Ruby 3.0 or later
+
 ## Installation
 
 Add this line to your application's Gemfile:
@@ -84,7 +88,11 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 If you want to modify the source code while checking the tests, run the `bundle exec guard` in another console.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To bump the version, run `bundle exec rake "version:bump[auto|patch|minor|major]"` (default: `patch`). `auto` picks the level from [Conventional Commits](https://www.conventionalcommits.org/) since the last version bump: `feat` gives minor, `!` or `BREAKING CHANGE` gives major, and other types give patch. It updates `version.rb`, `CHANGELOG.md` (the `Unreleased` section becomes the new release, otherwise the commit subjects are listed) and `Gemfile.lock`. Run `bundle exec rake version:auto_level` to see what `auto` would pick.
+
+The "Bump version" workflow runs this automatically on every push to `main`. If there are no new commits since the last bump, it does nothing. Otherwise it opens (or updates) a `chore: bump version` pull request. `main` is never pushed to directly. When that pull request is merged, the "Tag version" workflow creates the `vX.Y.Z` tag. It can also be run manually from GitHub Actions. To have CI run on the bump pull request, the workflow uses a GitHub App token. Set the `BUMP_APP_ID` and `BUMP_APP_PRIVATE_KEY` secrets. The App needs Contents and Pull requests read/write permissions. Without them, the pull request is opened with `GITHUB_TOKEN`, which does not trigger other workflows.
+
+To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, check that the version bump is merged, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
 ## Contributing
 

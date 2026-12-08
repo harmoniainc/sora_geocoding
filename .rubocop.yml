@@ -1,5 +1,14 @@
 # Copies (excluding dependent parts): https://github.com/rails/rails/blob/master/.rubocop.yml
 
+AllCops:
+  TargetRubyVersion: 3.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - ".bundle/**/*"
+    - "vendor/**/*"
+    - "coverage/**/*"
+
 Layout/EmptyLinesAroundAttributeAccessor:
   Enabled: true
 
@@ -231,21 +240,43 @@ Style/TrivialAccessors:
 Style/FrozenStringLiteralComment:
   Enabled: false
 
-MethodLength:
+Metrics/MethodLength:
   CountComments: false
   Max: 25
   Exclude:
     - "spec/**/*"
 
-Documentation:
+Style/Documentation:
   Enabled: false
 
 Metrics/AbcSize:
   Max: 20
 
-Style/ClassLength:
+Metrics/ClassLength:
   Max: 120
 
 Metrics/BlockLength:
   Exclude:
     - "spec/**/*"
+    - "rakelib/**/*"
+
+# Classes inherit from Base, which has no state to initialize.
+Lint/MissingSuper:
+  Enabled: false
+
+# `raise_error` returns false when nothing is raised; renaming would break the API.
+Naming/PredicateMethod:
+  Enabled: false
+
+# Development dependencies are declared in the gemspec on purpose.
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+# Whether to require MFA for publishing is a release policy decision.
+Gemspec/RequireMFA:
+  Enabled: false
+
+# Vendored copy of a third-party snippet (defines a module and reopens Hash).
+Style/OneClassPerFile:
+  Exclude:
+    - "lib/hash_recursive_merge.rb"

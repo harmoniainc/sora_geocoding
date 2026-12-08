@@ -73,7 +73,7 @@ module SoraGeocoding
       end
 
       def integrate_bits(odd_bit, even_bit)
-        even_bit.chars.zip(odd_bit.chars).flatten.join
+        even_bit.chars.zip(odd_bit.chars).join
       end
 
       def split_bits(odd_bit, even_bit)

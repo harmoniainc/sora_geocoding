@@ -7,7 +7,7 @@ module SoraGeocoding
     #
     def handle
       str = self.class.to_s
-      str[str.rindex(':') + 1..-1].gsub(/([a-z\d]+)([A-Z])/, '\1_\2').downcase.to_sym
+      str[(str.rindex(':') + 1)..].gsub(/([a-z\d]+)([A-Z])/, '\1_\2').downcase.to_sym
     end
 
     #

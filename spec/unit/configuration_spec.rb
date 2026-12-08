@@ -11,7 +11,7 @@ RSpec.describe SoraGeocoding do
       basic_auth: {},
       site: nil,
       yahoo_appid: nil,
-      logger_level: ::Logger::WARN,
+      logger_level: Logger::WARN,
       always_raise: []
     }
   end

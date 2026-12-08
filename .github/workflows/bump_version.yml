@@ -1,0 +1,100 @@
+name: Bump version
+
+# Runs on every push to main, and can also be run manually.
+# The level is picked from Conventional Commits since the last version bump:
+#   `type!:` or BREAKING CHANGE -> major, feat -> minor, anything else -> patch.
+# If there is nothing new since the last bump, the workflow does nothing.
+# Otherwise it opens (or updates) a pull request that changes version.rb,
+# CHANGELOG.md and Gemfile.lock. main is never pushed to directly.
+# The tag is created after that pull request is merged (see tag_version.yml).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'Level to bump (auto picks it from commits)'
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+
+    env:
+      BUMP_APP_ID: ${{ secrets.BUMP_APP_ID }}
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        # Full history is needed to find the last version bump commit.
+        fetch-depth: 0
+    - name: Create GitHub App token
+      id: app-token
+      # Pull requests opened with a GitHub App token trigger CI, unlike GITHUB_TOKEN.
+      if: env.BUMP_APP_ID != ''
+      uses: actions/create-github-app-token@v1
+      with:
+        app-id: ${{ secrets.BUMP_APP_ID }}
+        private-key: ${{ secrets.BUMP_APP_PRIVATE_KEY }}
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.3'
+        bundler-cache: true
+    - name: Determine bump level
+      id: level
+      env:
+        INPUT_LEVEL: ${{ inputs.level || 'auto' }}
+      run: |
+        level="$INPUT_LEVEL"
+        if [ "$level" = "auto" ]; then
+          level=$(bundle exec rake -s version:auto_level)
+        fi
+        echo "level=$level" >> "$GITHUB_OUTPUT"
+    - name: Bump version
+      id: bump
+      if: steps.level.outputs.level != 'none'
+      run: |
+        bundle exec rake "version:bump[${{ steps.level.outputs.level }}]"
+        version=$(bundle exec rake -s version:show)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        {
+          echo "Automated version bump to ${version}."
+          echo "Review the CHANGELOG entries below. Merging this pull request creates the v${version} tag."
+          echo
+          sed -n '/^[0-9]/,$p' CHANGELOG.md | sed '1,2d' | awk '/^[0-9]/{exit} 1'
+        } > "$RUNNER_TEMP/pr_body.md"
+    - name: Run tests
+      if: steps.level.outputs.level != 'none'
+      run: bundle exec rake
+    - name: Create or update pull request
+      if: steps.level.outputs.level != 'none'
+      uses: peter-evans/create-pull-request@v7
+      with:
+        # Token preference: GitHub App (BUMP_APP_ID) > BUMP_TOKEN (PAT) > GITHUB_TOKEN.
+        # Only the first two can trigger CI on the pull request.
+        token: ${{ steps.app-token.outputs.token || secrets.BUMP_TOKEN || github.token }}
+        branch: chore/bump-version
+        base: main
+        add-paths: |
+          lib/sora_geocoding/version.rb
+          CHANGELOG.md
+          Gemfile.lock
+        commit-message: "chore: bump version to ${{ steps.bump.outputs.version }}"
+        title: "chore: bump version to ${{ steps.bump.outputs.version }}"
+        body-path: ${{ runner.temp }}/pr_body.md

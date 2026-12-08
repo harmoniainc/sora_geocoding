@@ -15,6 +15,8 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://rubygems.org/gems/sora_geocoding'
   spec.license       = 'MIT'
 
+  spec.required_ruby_version = '>= 3.0.0'
+
   spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = 'https://github.com/sorainc/sora_geocoding'
   spec.metadata['changelog_uri'] = 'https://github.com/sorainc/sora_geocoding/blob/master/CHANGELOG.md'
@@ -25,6 +27,10 @@ Gem::Specification.new do |spec|
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
+
+  # rexml is a bundled gem (not a default gem) since Ruby 3.0, and logger will be one from Ruby 3.5
+  spec.add_dependency 'logger'
+  spec.add_dependency 'rexml'
 
   spec.add_development_dependency 'bundler', '~> 2.0'
   spec.add_development_dependency 'rake', '~> 13.0'

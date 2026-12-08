@@ -7,7 +7,7 @@ $LOAD_PATH.unshift(File.dirname(__FILE__))
 $LOAD_PATH.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
 
 require 'sora_geocoding'
-Dir[File.join(File.dirname(__FILE__), 'factories/*.rb')].sort.each { |f| require f }
+Dir[File.join(File.dirname(__FILE__), 'factories/*.rb')].each { |f| require f }
 
 SimpleCov.start
 

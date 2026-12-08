@@ -33,7 +33,7 @@ module HashRecursiveMerge
   #
   def rmerge!(other_hash)
     merge!(other_hash) do |_key, oldval, newval|
-      oldval.class == self.class ? oldval.rmerge!(newval) : newval
+      oldval.instance_of?(self.class) ? oldval.rmerge!(newval) : newval
     end
   end
 
@@ -60,7 +60,7 @@ module HashRecursiveMerge
   #
   def rmerge(other_hash)
     merge(other_hash) do |_key, oldval, newval|
-      oldval.class == self.class ? oldval.rmerge(newval) : newval
+      oldval.instance_of?(self.class) ? oldval.rmerge(newval) : newval
     end
   end
 end

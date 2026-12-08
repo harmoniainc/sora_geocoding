@@ -20,7 +20,7 @@ module SoraGeocoding
   #
   def self.search(query, options = {})
     query = SoraGeocoding::Query.new(query, options) unless query.is_a?(SoraGeocoding::Query)
-    query.nil? ? nil : query.execute
+    query&.execute
   end
 
   #
